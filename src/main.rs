@@ -5,19 +5,43 @@ fn main() {
     let mut contents = String::new();
     file.read_to_string(&mut contents).expect("Unable to read to line.");
 
-    let mut map_numbers = HashMap::<i32, i32>::new();
-    for line in contents.lines().into_iter() {
-        if !line.is_empty() {
-            let num = line.parse().unwrap();
-            *map_numbers.entry(num).or_insert(0) += 1;
-        }
+    let mut sum = 0;
+    let mut pos = 0;
+    let line = contents.lines().next().expect("No input!");
+    let pos_map = HashMap::from([
+        ('r', 0),
+        ('o', 1),
+        ('y', 2),
+        ('g', 3),
+        ('b', 4),
+        ('v', 5),
+    ]);
+
+    let mut map_letters = HashMap::<char, i32>::new();
+    for ch in line.chars() {
+        *map_letters.entry(ch).or_insert(0) += 1
     }
 
-    let mut numbers_vec: Vec<(&i32, &i32)> = map_numbers.iter().collect();
-    numbers_vec.sort_by(|a, b| b.1.cmp(a.1));
-    let i1 = numbers_vec[numbers_vec.len() - 1].0;
-    let i2 = numbers_vec[numbers_vec.len() - 2].0;
-    let i3 = numbers_vec[numbers_vec.len() - 3].0;
+    let letter_order = ['r', 'v', 'b', 'g', 'y', 'o'];
+    
+    for ch in letter_order {
+        let letter_num = *map_letters.get(&ch).unwrap_or(&0);
+        if letter_num == 0 {
+            continue;
+        }
 
-    println!("Result is {}", (i1 * i2 * i3));
+        let mapped_pos = pos_map[&ch];
+        if mapped_pos == pos {
+            sum += 6
+        } else if mapped_pos < pos {
+            sum += (6 - pos) + mapped_pos
+        } else {
+            sum += mapped_pos - pos
+        }
+        pos = mapped_pos;
+
+        sum += 6 * (letter_num - 1);
+    }
+
+    println!("Result is {}", sum)
 }
